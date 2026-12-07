@@ -1,0 +1,12 @@
+name = "antiRamsey"
+version = "0.1.0"
+defaultTargets = ["AntiRamsey"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.27.0-rc1"
+
+[[lean_lib]]
+name = "AntiRamsey"
