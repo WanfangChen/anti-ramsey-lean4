@@ -1,56 +1,56 @@
-# 四均匀紧偶圈的 anti-Ramsey 数 · Lean 4 形式化
+# Anti-Ramsey numbers of 4-uniform tight even cycles in Lean 4
 
-本项目对应论文 *Anti-Ramsey numbers of 4-uniform tight even cycles* 中摘要末句使用 “may help solve” 的版本。用有限顶点集上的四元集合表示边，用单射的循环排列定义紧圈。
+This project formalizes the manuscript *Anti-Ramsey numbers of 4-uniform tight even cycles*. The theorem numbering follows the revision whose abstract uses “may help solve” in its final sentence. The formalization represents edges as four-element subsets of a finite vertex set and defines tight cycles using injective cyclic orderings.
 
-## 主定理
+## Main theorem
 
-`AntiRamsey.antiRamsey_tightEvenCycle k hk` 是 Theorem 1.3 的证明。对每个 $k\geq1$，它给出充分大 $n$ 时的精确数值 $b(n)+3$ 和所有极值染色的等号刻画。`antiRamsey_tightEvenCycle_extremal` 将刻画推广到任意可判等的颜色类型。
+`AntiRamsey.antiRamsey_tightEvenCycle k hk` proves Theorem 1.3. For every $k \geq 1$ and all sufficiently large $n$, the anti-Ramsey number for the 4-uniform tight cycle of length $4k+2$ is $b(n)+3$. The theorem also characterizes all extremal colorings. `antiRamsey_tightEvenCycle_extremal` extends the characterization to any color type with decidable equality.
 
-证明由六点稳定性证书出发。若代表图中六点缺边圈的密度为正，则这些副本给出一个吹胀，其中有两页只沿同一遗漏边相交。由此得到任意 $k$ 的双页稳定性，再接论文的局部论证和最小度归约。主定理签名只要求 $k\geq1$。六点证书中的有限枚举用 `decide +native` 验证，公理审计相应列出 `Lean.ofReduceBool` 和 `Lean.trustCompiler`。
+The proof starts from a six-vertex stability certificate. A positive density of copies of the six-vertex tight cycle with one edge deleted yields a blow-up containing two pages that meet exactly in the common omitted edge. This gives two-page stability for every $k \geq 1$. The proof then uses the minimum-degree reduction and the manuscript’s local arguments. Lean checks the finite enumeration in the six-vertex certificate using `decide +native`. The axiom audit records the corresponding dependencies on `Lean.ofReduceBool` and `Lean.trustCompiler`.
 
-## 超图移除与引言渐近式
+## Hypergraph removal and the Erdős–Simonovits–Sós formula
 
-- `AntiRamsey.hypergraphRemoval r` 证明任意均匀度 $r$ 的非诱导超图移除引理。取 $r=4$ 即得定理 2.4。`AntiRamsey.partiteHypergraphRemoval r` 是各部大小相同的部式版本。
-- `AntiRamsey.erdosSimonovitsSos` 证明定理 1.1。对 $r\geq2$ 且边集非空的固定 $r$ 均匀超图 $F$，它给出 $\operatorname{ar}(n,F)=\operatorname{ex}(n,F^{-})+o(n^r)$，其中 $F^{-}=\{F-e:e\in F\}$。
+- `AntiRamsey.hypergraphRemoval r` proves the non-induced hypergraph removal lemma for arbitrary uniformity $r$. Taking $r=4$ gives Theorem 2.4. `AntiRamsey.partiteHypergraphRemoval r` gives the partite version with all parts of the same size.
+- `AntiRamsey.erdosSimonovitsSos` proves Theorem 1.1. For every fixed $r$-uniform hypergraph $F$ with a nonempty edge set and $r \geq 2$, it gives $\operatorname{ar}(n,F)=\operatorname{ex}(n,F^{-})+o(n^r)$, where $F^{-}=\{F-e:e\in F\}$.
 
-这两个证明的公理审计均只列出 `propext`、`Classical.choice` 和 `Quot.sound`。
+The axiom audit for both proofs lists only `propext`, `Classical.choice`, and `Quot.sound`.
 
-## 证明对应关系
+## Correspondence with the manuscript
 
-| 论文位置 | Lean 模块及证明 |
+| Manuscript | Lean modules and proof steps |
 | --- | --- |
-| 定义 1.2、引理 2.1 | `Basic`。奇二部模板、极值染色、代表图的存在与扩充、双页障碍的排除。 |
-| 引理 2.2 | `Intersecting`。固定遗漏边及指定遗漏顶点集的带标号页计数。 |
-| 定理 2.3、引理 2.5 | `CycleBlowup`、`DenseGrid`、`PageRotation`、`SixVertexParity`、`SixVertexStability`、`C6DensityCertificate`、`SixPageTransfer`、`Theorem`。从六点定量估计证明所有相关长度的删边紧圈稳定性和双页稳定性。 |
-| 定理 2.4 | `TaoRegularity`、`TaoCountingComplete`、`TaoRemoval`、`PartiteRemoval`、`HypergraphRemoval`。分层强正则、好原子计数、部式删边和普通移除。 |
-| 引理 2.6 | `LocalExtensionBase`、`EmbeddingCompletion`、`LocalExtension`。核对四种双色配置的六点证书，扩展到任意 $k\geq1$，并证明定量下界。 |
-| 命题 2.7 | `ExternalLink`。完整的双色链接稳定性，含冲突点对的计数、删边和单色点对链接稳定性。 |
-| 引理 3.1 | `Successor`。两种部型中的换点补全、缺边与颜色冲突计数，以及新集合所需的度数条件。 |
-| 引理 3.2 | `Reachability`。四次换点后无序四元集合的同色例外上界。 |
-| 引理 4.1 | `CyclicParity`、`LowerBound`。验证循环窗口奇偶性、模板计数和完整的 $b(n)+3$ 下界。 |
-| 引理 4.2 | `ProgressiveInduction`、`Reduction`。逐点删除的盈余论证、最小度归约及等号情形。 |
-| Claim 4.3 | `BestPartition`。最大交集划分的边差与平衡估计、链接密度下界。 |
-| Claim 4.4 | `LinkStability`、`VertexDegree`。从双色配置到带标号页的双计数，以及顶点错误度数上界。 |
-| Claim 4.5 | `Propagation`、`Finish`。每种部型的好偶四元集同色，代表图中每类至多保留一条好边。 |
-| Claim 4.6 | `PairDegree`。同部和跨部两类坏点对的度数上界。 |
-| Claims 4.7、4.8 和定理 1.3 | `Charging`、`Finish`、`Assemble`、`Theorem`。势函数计数、轻重分类、参数选择、上界和等号刻画。 |
-| 定理 1.1 | `ErdosSimonovitsSos`、`HypergraphRemoval`。由一般非诱导超图移除推出引言引用的渐近式。 |
+| Definition 1.2 and Lemma 2.1 | `Basic` defines the odd-bipartite template and extremal colorings, proves the existence and extension of representative graphs, and rules out the two-page obstruction. |
+| Lemma 2.2 | `Intersecting` counts labeled pages with a fixed omitted edge and a prescribed set of omitted-edge vertices. |
+| Theorem 2.3 and Lemma 2.5 | `CycleBlowup`, `DenseGrid`, `PageRotation`, `SixVertexParity`, `SixVertexStability`, `C6DensityCertificate`, `SixPageTransfer`, and `Theorem` derive stability for one-edge-deleted tight cycles and two-page stability at all relevant lengths from the quantitative six-vertex estimate. |
+| Theorem 2.4 | `TaoRegularity`, `TaoCountingComplete`, `TaoRemoval`, `PartiteRemoval`, and `HypergraphRemoval` cover strong regularity by face size, counting good atoms, deleting edges in the partite setting, and passing to ordinary hypergraph removal. |
+| Lemma 2.6 | `LocalExtensionBase`, `EmbeddingCompletion`, and `LocalExtension` verify the six-vertex certificates for four two-colored configurations, extend them to every $k \geq 1$, and prove the quantitative lower bound. |
+| Proposition 2.7 | `ExternalLink` proves two-colored link stability by counting conflicting pairs, deleting edges, and establishing stability when every pair has a monochromatic link. |
+| Lemma 3.1 | `Successor` constructs completions for vertex replacements in the two part-size cases, counts missing edges and color conflicts, and verifies the degree conditions for the new set. |
+| Lemma 3.2 | `Reachability` bounds the number of unordered four-sets of the same part size that can have a different color after four replacement steps. |
+| Lemma 4.1 | `CyclicParity` and `LowerBound` verify the parity of cyclic windows, count template edges, and prove the lower bound $b(n)+3$. |
+| Lemma 4.2 | `ProgressiveInduction` and `Reduction` track the surplus under vertex deletion and prove the minimum-degree reduction, including the equality case. |
+| Claim 4.3 | `BestPartition` bounds the edit distance for a partition maximizing template overlap, controls its balance, and gives a lower bound on link density. |
+| Claim 4.4 | `LinkStability` and `VertexDegree` double-count labeled pages using the two-colored configurations and bound the missing-template degree at each vertex. |
+| Claim 4.5 | `Propagation` and `Finish` show that the good even four-sets of each part size have one color. A representative graph therefore contains at most one good edge of each part size. |
+| Claim 4.6 | `PairDegree` bounds the number of bad edges containing a pair, for pairs within a part and pairs across parts. |
+| Claims 4.7 and 4.8 and Theorem 1.3 | `Charging`, `Finish`, `Assemble`, and `Theorem` handle the potential-function count, the light and heavy cases, the choice of parameters, and the upper bound with its equality characterization. |
+| Theorem 1.1 | `ErdosSimonovitsSos` and `HypergraphRemoval` derive the asymptotic formula from general non-induced hypergraph removal. |
 
-证明出处和计算信任的范围见 [DEPENDENCIES.md](DEPENDENCIES.md)。
+For proof sources and the scope of the computational trust assumptions, see [DEPENDENCIES.md](DEPENDENCIES.md).
 
-## 构建和检查
+## Build and audit
 
-工具链为 Lean 4.27.0-rc1，依赖同版本的 Mathlib。
+The project uses Lean 4.27.0-rc1 and the corresponding release of Mathlib.
 
 ```sh
 lake build
 lake env lean Audit.lean
 ```
 
-也可在 Windows 上用同版本 Mathlib 的预编译依赖直接复验。将 `-MathlibPackages` 指向包含 `mathlib`、`batteries` 等目录的 Lake 包目录。若系统的默认 Lean 版本不同，用 `-Lean` 指定可执行文件。
+On Windows, you can also build against precompiled dependencies for the same Mathlib release. Pass the Lake packages directory containing `mathlib` and `batteries` to `-MathlibPackages`. If a different Lean version is the system default, pass the required executable using `-Lean`.
 
 ```powershell
 ./verify.ps1 -MathlibPackages "path/to/.lake/packages"
 ```
 
-`Audit.lean` 打印关键定理的公理依赖。主定理、超图移除和引言渐近式均可通过 `import AntiRamsey` 使用。
+`Audit.lean` prints the axiom dependencies of key theorems. Use `import AntiRamsey` to access the main theorem, the hypergraph removal lemma, and the asymptotic formula.
